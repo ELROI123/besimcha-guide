@@ -42,7 +42,9 @@ if ([...eligible.keys()].some(b => !previous.some(p => p.build === b)) ||
     if (items.length < 100) break
   }
 }
-const rows = reconcile(previous, eligible, drafts)
+const rows = reconcile(previous, eligible, drafts, () => {
+  console.log('::warning::A Play release has no reviewed guide draft. Skipped that release only.')
+})
 const base = readFileSync('index.html', 'utf8')
 const html = renderGuide(base, rows)
 const hash = createHash('sha256').update(html).digest('hex')
@@ -62,7 +64,7 @@ const site = 'https://elroi123.github.io/besimcha-guide/'
 const live = await fetch(site + 'guide-sha256.txt?run=' + process.env.GITHUB_RUN_ID,
   {redirect: 'error', signal: AbortSignal.timeout(25000)})
 if (!live.ok && live.status !== 404) throw Error('Cannot verify current guide')
-if (live.ok && (await live.text()).trim() === hash) {
+if (live.ok && (await live.text()).trim() === hash && process.env.REBUILD !== 'true') {
   console.log('Published guide unchanged.')
 } else {
   mkdirSync('_site')

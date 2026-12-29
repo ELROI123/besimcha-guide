@@ -48,6 +48,14 @@ test('reject unexpected fields, links, contact details and markup', () => {
       ({...copy,topics:[{title:'דוגמה',items:[item]}]}))])
     assert.throws(()=>run('PUBLISHED',[],[{...draft,body:JSON.stringify(body)}]))
 })
+test('missing later copy cannot delay the preceding release', () => {
+  const pending = run('IN_REVIEW')
+  const map = statuses([release(15),release(16,'IN_REVIEW')])
+  let warnings = 0
+  const result = reconcile(pending, map, [], () => warnings++)
+  assert.equal(warnings, 1)
+  assert.deepEqual(result,[{...copy,status:'available'}])
+})
 test('a retained active artifact beats a pending listing for the same build', () => {
   const map = statuses([release(15),release(15,'IN_REVIEW')])
   assert.equal(reconcile([],map,[draft])[0].status,'available')

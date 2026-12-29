@@ -45,7 +45,7 @@ function publicCopy(build, drafts) {
   return copy
 }
 
-export function reconcile(previous, eligible, drafts) {
+export function reconcile(previous, eligible, drafts, onMissing) {
   const seen = new Map()
   for (const {status, ...copy} of previous) {
     requireValue(['available','submitted'].includes(status) && !seen.has(copy.build), 'Invalid published history')
@@ -57,6 +57,10 @@ export function reconcile(previous, eligible, drafts) {
   const result = new Map([...seen].filter(([, row]) => row.status === 'available'))
   for (const [build, {status, version}] of eligible) {
     const existing = seen.get(build)
+    if (!existing && onMissing && !drafts.some(d => d.tag_name === 'guide-' + build)) {
+      onMissing()
+      continue
+    }
     const row = existing || publicCopy(build, drafts)
     requireValue(!version || version === row.version, 'Play version mismatch')
     if (existing?.status === 'available') continue

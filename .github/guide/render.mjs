@@ -17,9 +17,9 @@ function releaseBlock(release, active) {
   const id = 'release-' + build;
   const live = release === active;
   const pending = status === 'submitted';
-  const badge = pending ? 'הוגשה לבדיקה' : live ? 'זמינה לבודקים בישראל בלבד' : 'גרסה קודמת';
+  const badge = pending ? 'הוגשה לבדיקה' : live ? 'פורסמה במסלול הבדיקה' : 'גרסה קודמת';
   const meta = pending ? 'הגרסה נשלחה לגוגל לבדיקה. זמינותה לבודקים עדיין לא אושרה.'
-    : live ? 'מי שנבחרו לבדיקה הסגורה בישראל יכולים לעדכן דרך גוגל פליי.' : '';
+    : live ? 'הבדיקה הסגורה מיועדת לבודקים שנבחרו בישראל. זמינות העדכון במכשיר תלויה בהפצה של גוגל פליי.' : '';
   const topics = release.topics.map(({title, items}, i) =>
     ({id: 'topic-' + build + '-' + (i + 1), title: esc(title), items}));
   const terms = `${version} בנייה ${build} חדש חידושים ${pending ? 'הוגשה לבדיקה' : live ? 'אלפא alpha' : ''}`;
@@ -90,8 +90,8 @@ export function renderGuide(base, releases) {
   edit("latest.length+' סעיפים בגרסה 1.7.0 · '",
     "latest.length+' סעיפים בגרסה '+groups[0].dataset.version+' · '");
   edit("(card.closest('#current') ?", "(card.closest('.release') ? card.closest('.release').dataset.terms : card.closest('#current') ?");
-  edit(/עודכן ב־<time datetime="2026-12-29">.*?<\/time>/, 'גרסה זמינה ' + version);
-  edit(/<time datetime="2026-12-29">.*?<\/time>/, 'גרסה זמינה ' + version);
+  edit(/עודכן ב־<time datetime="2026-12-29">.*?<\/time>/, 'גרסה שפורסמה ' + version);
+  edit(/<time datetime="2026-12-29">.*?<\/time>/, 'גרסה שפורסמה ' + version);
   edit('לגרסה 1.7.0 בבדיקה סגורה', 'לגרסה ' + version + ' בבדיקה סגורה');
   edit(/<nav aria-label="חלקי המדריך">[\s\S]*?<\/nav>/, '<nav aria-label="חלקי המדריך">' + nav + '</nav>');
   const firstOption = '<optgroup label="גרסה 1.7.0">';
